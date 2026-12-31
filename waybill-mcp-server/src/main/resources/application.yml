@@ -1,0 +1,18 @@
+server:
+  port: 8090
+
+spring:
+  application:
+    name: waybill-mcp-server
+  datasource:
+    url: ${WAYBILL_DB_URL:jdbc:mysql://rr-bp1ex9u909eh66g4djo.mysql.rds.aliyuncs.com:3306/tms?useSSL=false&connectTimeout=8000&socketTimeout=30000&characterEncoding=utf8}
+    username: ${WAYBILL_DB_USER:tms_read}
+    password: ${WAYBILL_DB_PASSWORD}
+    hikari:
+      read-only: true            # 连接级只读，双保险
+      maximum-pool-size: 5
+      connection-timeout: 10000
+
+logging:
+  level:
+    com.m.waybillmcp: INFO

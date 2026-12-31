@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>运单核验控制台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="masthead">
+    <div class="seal-logo" aria-hidden="true">核</div>
+    <div class="masthead-title">
+      <h1>运单核验控制台</h1>
+      <p class="tagline">WAYBILL &amp; RECEIPT VERIFICATION DESK · SSE STREAMING</p>
+    </div>
+    <div class="masthead-meta">
+      <span>单据台 NO. 2026-1218</span>
+      <span id="clock">--:--:--</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="waybill" role="tab">壹 · 运单比对</button>
+    <button class="tab" data-tab="receipt" role="tab">贰 · 回单核验</button>
+    <button class="tab" data-tab="extract" role="tab">叁 · 回单号识别</button>
+    <button class="tab" data-tab="knowledge" role="tab">肆 · 知识库管理</button>
+    <button class="tab" data-tab="chat" role="tab">伍 · 智能对话</button>
+    <button class="tab" data-tab="enterprise" role="tab">陆 · 企业知识问答</button>
+  </nav>
+
+  <main>
+    <!-- 运单比对 -->
+    <section id="tab-waybill" class="tab-panel active">
+      <div class="doc-grid">
+        <div class="doc-panel">
+          <div class="doc-head"><span class="doc-title">公司运单</span><span class="doc-no">PARTY A</span></div>
+          <textarea id="companyJson" spellcheck="false" placeholder="粘贴公司运单 JSON"></textarea>
+        </div>
+        <div class="doc-panel">
+          <div class="doc-head"><span class="doc-title">客户运单</span><span class="doc-no">PARTY B</span></div>
+          <textarea id="customerJson" spellcheck="false" placeholder="粘贴客户运单 JSON"></textarea>
+        </div>
+      </div>
+      <div class="action-row">
+        <button id="fillSampleBtn" class="btn ghost">填入示例</button>
+        <button id="matchBtn" class="btn primary">开始比对 ▸</button>
+      </div>
+    </section>
+
+    <!-- 回单核验 -->
+    <section id="tab-receipt" class="tab-panel">
+      <div class="doc-grid">
+        <div class="doc-panel">
+          <div class="doc-head"><span class="doc-title">样例管理</span><span class="doc-no">SAMPLES ≤ 3</span></div>
+          <div class="field-row">
+            <label for="customerId">客户 ID</label>
+            <input id="customerId" type="text" value="CUST-A" autocomplete="off">
+          </div>
+          <div class="field-row">
+            <input type="file" id="sampleFile" accept=".png,.jpg,.jpeg,.webp">
+            <button id="uploadSampleBtn" class="btn ghost small">上传样例</button>
+          </div>
+          <ul id="sampleList" class="sample-list"><li class="empty">加载中…</li></ul>
+        </div>
+        <div class="doc-panel">
+          <div class="doc-head"><span class="doc-title">待核验图片</span><span class="doc-no">EVIDENCE</span></div>
+          <div id="dropZone" class="drop-zone" tabindex="0">
+            <span class="drop-hint">拖入图片 或 点击选择</span>
+            <img id="preview" alt="待核验图片预览" hidden>
+          </div>
+          <input type="file" id="verifyFile" accept=".png,.jpg,.jpeg,.webp" hidden>
+          <div class="action-row">
+            <button id="verifyBtn" class="btn primary">开始核验 ▸</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 回单号识别 -->
+    <section id="tab-extract" class="tab-panel">
+      <div class="doc-grid">
+        <div class="doc-panel">
+          <div class="doc-head"><span class="doc-title">识别对象</span><span class="doc-no">EXTRACT</span></div>
+          <div class="field-row">
+            <label for="extractCustomerId">客户 ID</label>
+            <input id="extractCustomerId" type="text" value="CUST-A" autocomplete="off">
+          </div>
+          <p class="panel-note">借助该客户的样例定位回单号标签与位置，样例在「贰 · 回单核验」中上传管理。输出回单号、运单号、客户名与日期。</p>
+        </div>
+        <div class="doc-panel">
+          <div class="doc-head"><span class="doc-title">待识别图片</span><span class="doc-no">EVIDENCE</span></div>
+          <div id="extractDropZone" class="drop-zone" tabindex="0">
+            <span class="drop-hint">拖入图片 或 点击选择</span>
+            <img id="extractPreview" alt="待识别图片预览" hidden>
+          </div>
+          <input type="file" id="extractFile" accept=".png,.jpg,.jpeg,.webp" hidden>
+          <div class="action-row">
+            <button id="extractBtn" class="btn primary">开始识别 ▸</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 知识库管理 -->
+    <section id="tab-knowledge" class="tab-panel">
+      <div class="doc-grid">
+        <div class="doc-panel">
+          <div class="doc-head"><span class="doc-title">规则文档上传</span><span class="doc-no">TXT / MD</span></div>
+          <div class="field-row">
+            <label for="knowledgeCustomerId">客户 ID</label>
+            <input id="knowledgeCustomerId" type="text" value="CUST-A" autocomplete="off">
+          </div>
+          <div class="field-row">
+            <input type="file" id="knowledgeFile" accept=".txt,.md">
+            <button id="knowledgeUploadBtn" class="btn ghost small">上传入库</button>
+          </div>
+          <p class="panel-note">文档切块向量化后，核验/识别该客户回单时自动检索相关规则注入提示词（RAG）。</p>
+          <p id="knowledgeStatus" class="panel-note"></p>
+        </div>
+        <div class="doc-panel">
+          <div class="doc-head"><span class="doc-title">已入库客户</span><span class="doc-no">INDEX</span></div>
+          <ul id="knowledgeList" class="sample-list"><li class="empty">加载中…</li></ul>
+        </div>
+      </div>
+      <div class="doc-panel loop-panel">
+        <div class="doc-head">
+          <span class="doc-title">知识闭环 · 草稿审核</span>
+          <span class="doc-no">OBSERVE → DRAFT → REVIEW</span>
+        </div>
+        <div class="field-row">
+          <label for="loopCustomerId">客户 ID</label>
+          <input id="loopCustomerId" type="text" value="yto" autocomplete="off">
+          <button id="loopRefreshBtn" class="btn ghost small">刷新</button>
+          <button id="compileDraftsBtn" class="btn primary small">观察编译为草稿 ▸</button>
+        </div>
+        <div class="loop-grid">
+          <div>
+            <p class="panel-note">观察记录 · 核验结论自动回写</p>
+            <ul id="observationList" class="sample-list observation-list"><li class="empty">暂无观察记录</li></ul>
+          </div>
+          <div>
+            <p class="panel-note">待审草稿 · 批准后才进入知识库</p>
+            <div id="draftList" class="draft-list"><p class="empty-note">暂无待审草稿</p></div>
+          </div>
+        </div>
+        <p id="loopStatus" class="panel-note"></p>
+      </div>
+    </section>
+
+    <!-- 智能对话（路由 Agent） -->
+    <section id="tab-chat" class="tab-panel">
+      <div class="doc-panel chat-panel">
+        <div class="doc-head">
+          <span class="doc-title">路由 Agent 对话</span>
+          <span id="chatStatus" class="status idle">待命</span>
+        </div>
+        <div id="chatLog" class="chat-log" aria-live="polite">
+          <div class="chat-msg agent">
+            <div class="chat-bubble">你好，我是单证路由 Agent。可以帮你核验回单、识别回单号、比对运单，或查询客户规则。附上图片并说明意图即可，例如「核验这张回单并提取回单号」。</div>
+          </div>
+        </div>
+        <div class="chat-controls">
+          <div class="field-row">
+            <label for="chatCustomerId">客户 ID</label>
+            <input id="chatCustomerId" type="text" value="yto" autocomplete="off">
+            <input type="file" id="chatFile" accept=".png,.jpg,.jpeg,.webp" hidden>
+            <button id="chatAttachBtn" class="btn ghost small">附加图片</button>
+            <span id="chatAttachName" class="chat-attach-name"></span>
+          </div>
+          <div class="chat-input-row">
+            <input id="chatInput" type="text" placeholder="输入消息，回车发送…" autocomplete="off">
+            <button id="chatSendBtn" class="btn primary">发送 ▸</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 企业知识问答（独立 RAG Agent） -->
+    <section id="tab-enterprise" class="tab-panel">
+      <div class="doc-grid">
+        <div class="doc-panel">
+          <div class="doc-head"><span class="doc-title">知识入库</span><span class="doc-no">FILE / URL / ENTRY</span></div>
+          <div class="field-row">
+            <input type="file" id="eqaFile" accept=".txt,.md,.pdf,.doc,.docx">
+            <button id="eqaUploadBtn" class="btn ghost small">上传文档</button>
+          </div>
+          <div class="field-row">
+            <input id="eqaUrl" type="text" placeholder="https:// 网页地址" autocomplete="off">
+            <input id="eqaUrlTitle" type="text" placeholder="标题（可选）" autocomplete="off">
+            <button id="eqaUrlBtn" class="btn ghost small">抓取网页</button>
+          </div>
+          <div class="field-row">
+            <input id="eqaEntryTitle" type="text" placeholder="条目标题，如：年假规定" autocomplete="off">
+          </div>
+          <textarea id="eqaEntryContent" class="eqa-entry-input" spellcheck="false" placeholder="条目正文（FAQ / 制度摘录）"></textarea>
+          <div class="action-row">
+            <button id="eqaEntryBtn" class="btn ghost small">保存条目</button>
+          </div>
+          <p class="panel-note">支持 txt/md/pdf/doc/docx 文档、网页与在线条目，切块向量化后即可被问答引用。</p>
+          <p id="eqaIngestStatus" class="panel-note"></p>
+        </div>
+        <div class="doc-panel">
+          <div class="doc-head"><span class="doc-title">已入库文档</span><span class="doc-no">INDEX</span></div>
+          <ul id="eqaDocList" class="sample-list"><li class="empty">加载中…</li></ul>
+        </div>
+      </div>
+      <div class="doc-panel chat-panel">
+        <div class="doc-head">
+          <span class="doc-title">企业知识问答</span>
+          <span id="eqaStatus" class="status idle">待命</span>
+        </div>
+        <div id="eqaLog" class="chat-log" aria-live="polite">
+          <div class="chat-msg agent">
+            <div class="chat-bubble">你好，我是企业知识库问答助手。回答只依据已入库的企业知识并标注来源引用，无依据时会明确告知。先在上方入库知识，再开始提问，例如「年假有几天？」。</div>
+          </div>
+        </div>
+        <div class="chat-controls">
+          <div class="chat-input-row">
+            <input id="eqaInput" type="text" placeholder="输入企业制度/流程问题，回车发送…" autocomplete="off">
+            <button id="eqaNewBtn" class="btn ghost">新会话</button>
+            <button id="eqaSendBtn" class="btn primary">发送 ▸</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 流式输出与结果 -->
+    <section class="output doc-panel">
+      <div class="doc-head">
+        <span class="doc-title">核验过程</span>
+        <span id="streamStatus" class="status idle">待命</span>
+      </div>
+      <pre id="streamText" class="stream-text" aria-live="polite"></pre>
+      <div id="resultCard" class="result-card" hidden>
+        <div class="verdict-row">
+          <div id="stamp" class="stamp"></div>
+          <div class="confidence">
+            <label>置信度 CONFIDENCE</label>
+            <div class="bar"><div id="confBar"></div></div>
+            <span id="confVal" class="mono"></span>
+          </div>
+        </div>
+        <p id="reason" class="reason"></p>
+        <div id="extractNo" class="extract-no mono" hidden></div>
+        <table id="extractTable" class="field-table" hidden>
+          <thead><tr><th>字段</th><th>识别值</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <table id="fieldTable" class="field-table" hidden>
+          <thead><tr><th>字段</th><th>公司运单</th><th>客户运单</th><th>结论</th><th>说明</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div id="features" class="features"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="colophon">
+    <span>qwen-plus 文本比对 · qwen3-vl-plus 视觉核验</span>
+    <span>判定阈值 confidence ≥ 0.75 · 硬字段冲突一票否决</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# 构建产物
+target/
+
+# 业务数据（规则文档、回单图片、向量库、Wiki）
+data/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# 系统文件
+.DS_Store
+
+# 日志
+*.log
+logs/
